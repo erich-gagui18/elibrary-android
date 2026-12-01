@@ -57,3 +57,19 @@ data class RegisterRequest(
 
 // Error body: { message } or Laravel validation { message, errors: { field: [..] } }
 data class ApiMessage(val message: String?, val errors: Map<String, List<String>>?)
+
+// ---- AI assistant (POST /agent/chat) ----
+data class AgentMessage(val role: String, val content: String)
+data class AgentRequest(val messages: List<AgentMessage>)
+data class AgentAction(val type: String, @SerializedName("book_id") val bookId: Int, val title: String)
+data class AgentTool(val name: String)
+data class AgentResponse(val reply: String, val actions: List<AgentAction>?, val tools: List<AgentTool>?)
+
+// ---- Reading in the app (GET /books/{id}/read) ----
+data class ReadPage(
+    val title: String,
+    val author: String,
+    val page: Int,
+    @SerializedName("total_pages") val totalPages: Int,
+    val text: String,
+)

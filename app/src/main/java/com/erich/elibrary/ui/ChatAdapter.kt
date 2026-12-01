@@ -1,0 +1,69 @@
+package com.erich.elibrary.ui
+
+import android.graphics.Color
+import android.view.Gravity
+import android.view.LayoutInflater
+import android.view.ViewGroup
+import android.widget.FrameLayout
+import androidx.core.view.isVisible
+import androidx.recyclerview.widget.RecyclerView
+import com.erich.elibrary.AgentAction
+import com.erich.elibrary.R
+import com.erich.elibrary.databinding.ItemChatBinding
+import com.google.android.material.button.MaterialButton
+
+data class ChatMessage(
+    val fromUser: Boolean,
+    val text: String,
+    val actions: List<AgentAction> = emptyList(),
+    val tools: List<String> = emptyList(),
+    val pending: Boolean = false,
+)
+
+class ChatAdapter(
+    private val items: MutableList<ChatMessage>,
+    private val onConfirm: (AgentAction) -> Unit,
+) : RecyclerView.Adapter<ChatAdapter.VH>() {
+
+    class VH(val b: ItemChatBinding) : RecyclerView.ViewHolder(b.root)
+
+    var savedBookIds: Set<Int> = emptySet()
+        set(value) { field = value; notifyDataSetChanged() }
+
+    fun add(m: ChatMessage) { items.add(m); notifyItemInserted(items.lastIndex) }
+
+    fun replaceLast(m: ChatMessage) { items[items.lastIndex] = m; notifyItemChanged(items.lastIndex) }
+
+    override fun getItemCount() = items.size
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
+        VH(ItemChatBinding.inflate(LayoutInflater.from(parent.context), parent, false))
+
+    override fun onBindViewHolder(h: VH, position: Int) {
+        val m = items[position]
+        val b = h.b
+        b.text.text = if (m.pending) "Thinking…" else m.text
+
+        // User bubbles: black, right. Assistant bubbles: outlined, left.
+        b.bubble.setBackgroundResource(if (m.fromUser) R.drawable.bg_bubble_user else R.drawable.bg_input)
+        b.text.setTextColor(if (m.fromUser) Color.WHITE else Color.BLACK)
+        (b.bubble.layoutParams as FrameLayout.LayoutParams).gravity =
+            if (m.fromUser) Gravity.END else Gravity.START
+
+        b.tools.isVisible = m.tools.isNotEmpty()
+        b.tools.text = "Used: " + m.tools.distinct().joinToString(", ")
+
+        // The assistant only proposes a save. The user's tap here does the real save.
+        b.actions.removeAllViews()
+        for (a in m.actions) {
+            val saved = a.bookId in savedBookIds
+            val btn = MaterialButton(b.root.context).apply {
+                text = if (saved) "Saved “${a.title}”" else "Confirm: save “${a.title}”"
+                isEnabled = !saved
+                isAllCaps = false
+                setOnClickListener { onConfirm(a) }
+            }
+            b.actions.addView(btn)
+        }
+    }
+}

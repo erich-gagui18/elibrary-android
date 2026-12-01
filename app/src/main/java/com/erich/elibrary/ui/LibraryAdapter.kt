@@ -17,6 +17,7 @@ class LibraryAdapter(
     private val onDownload: (Book) -> Unit,
     private val onFavorite: (LibraryItem) -> Unit,
     private val onRemove: (LibraryItem) -> Unit,
+    private val onOpen: (Book) -> Unit = {},
 ) : ListAdapter<LibraryItem, LibraryAdapter.VH>(Diff) {
 
     class VH(val b: ItemLibraryBinding) : RecyclerView.ViewHolder(b.root)
@@ -36,6 +37,7 @@ class LibraryAdapter(
             error(R.drawable.bg_cover)
         }
         holder.b.favorite.text = if (item.isFavorite) "Unfavorite" else "Favorite"
+        holder.b.root.setOnClickListener { onOpen(book) } // tap the row to read
         holder.b.download.setOnClickListener { onDownload(book) }
         holder.b.favorite.setOnClickListener { onFavorite(item) }
         holder.b.remove.setOnClickListener { onRemove(item) }

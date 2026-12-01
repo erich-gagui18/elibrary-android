@@ -13,8 +13,20 @@
         android:name="com.erich.elibrary.ui.LibraryFragment" />
 
     <fragment
+        android:id="@+id/chatFragment"
+        android:name="com.erich.elibrary.ui.ChatFragment" />
+
+    <fragment
         android:id="@+id/accountFragment"
         android:name="com.erich.elibrary.ui.AccountFragment" />
+
+    <fragment
+        android:id="@+id/readerFragment"
+        android:name="com.erich.elibrary.ui.ReaderFragment">
+        <argument android:name="bookId" app:argType="integer" />
+        <argument android:name="title" android:defaultValue="" app:argType="string" />
+        <argument android:name="author" android:defaultValue="" app:argType="string" />
+    </fragment>
 
     <fragment
         android:id="@+id/authFragment"

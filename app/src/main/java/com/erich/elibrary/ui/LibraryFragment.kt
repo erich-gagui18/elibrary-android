@@ -34,6 +34,7 @@ class LibraryFragment : Fragment(R.layout.fragment_library) {
         onDownload = { download(it) },
         onFavorite = { toggleFavorite(it) },
         onRemove = { remove(it) },
+        onOpen = { openReader(it) },
     )
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -97,6 +98,13 @@ class LibraryFragment : Fragment(R.layout.fragment_library) {
             "Nothing saved yet.\nChoose Save on any book in the catalog."
         }
         v.empty.isVisible = shown.isEmpty()
+    }
+
+    private fun openReader(book: Book) {
+        findNavController().navigate(
+            R.id.readerFragment,
+            bundleOf("bookId" to book.id, "title" to book.title, "author" to book.author),
+        )
     }
 
     private fun download(book: Book) {

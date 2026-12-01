@@ -33,7 +33,7 @@ class BooksFragment : Fragment(R.layout.fragment_books) {
     private var _b: FragmentBooksBinding? = null
     private val b get() = _b!!
 
-    private val adapter = BookAdapter(onDownload = { download(it) }, onSave = { save(it) })
+    private val adapter = BookAdapter(onDownload = { download(it) }, onSave = { save(it) }, onOpen = { openReader(it) })
     private val items = mutableListOf<Book>()
     private var categories: List<Category> = emptyList()
 
@@ -198,6 +198,13 @@ class BooksFragment : Fragment(R.layout.fragment_books) {
                 toast(errorMessage(e)) // e.g. "Guest download limit reached (5). Register to get more."
             }
         }
+    }
+
+    private fun openReader(book: Book) {
+        findNavController().navigate(
+            R.id.readerFragment,
+            androidx.core.os.bundleOf("bookId" to book.id, "title" to book.title, "author" to book.author),
+        )
     }
 
     private fun save(book: Book) {

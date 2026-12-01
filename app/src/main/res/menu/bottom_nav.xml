@@ -10,6 +10,10 @@
         android:icon="@drawable/ic_tab_library"
         android:title="My Library" />
     <item
+        android:id="@+id/chatFragment"
+        android:icon="@drawable/ic_tab_chat"
+        android:title="Assistant" />
+    <item
         android:id="@+id/accountFragment"
         android:icon="@drawable/ic_tab_account"
         android:title="Account" />

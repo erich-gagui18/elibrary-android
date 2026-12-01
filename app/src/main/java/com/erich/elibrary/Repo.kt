@@ -74,6 +74,12 @@ object Repo {
         library.value = listOf(item) + library.value.filter { it.bookId != item.bookId }
     }
 
+    /** Used by the AI assistant's Confirm button, which only knows the book id. */
+    suspend fun saveBookById(bookId: Int) {
+        val item = api.saveToLibrary(SaveRequest(bookId))
+        library.value = listOf(item) + library.value.filter { it.bookId != item.bookId }
+    }
+
     suspend fun toggleFavorite(bookId: Int) {
         val item = api.toggleFavorite(bookId)
         library.value = library.value.map { if (it.bookId == bookId) item else it }

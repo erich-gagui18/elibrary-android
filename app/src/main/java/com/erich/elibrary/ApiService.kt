@@ -23,8 +23,16 @@ interface ApiService {
     ): BookPage
 
     @GET("categories") suspend fun categories(): List<Category>
+    @GET("books/{id}/read") suspend fun readBook(
+        @Path("id") id: Int,
+        @Query("page") page: Int,
+        @Query("chars") chars: Int = 2500,
+    ): ReadPage
     @GET("books/{id}/download") suspend fun download(@Path("id") id: Int): DownloadResponse
     @GET("downloads/status") suspend fun status(): DownloadStatus
+
+    // AI assistant (members and guests). Tools run on the server against the real library data.
+    @POST("agent/chat") suspend fun agentChat(@Body body: AgentRequest): AgentResponse
 
     // My Library (members only). The favorite and delete calls take the BOOK id.
     @GET("library") suspend fun library(): List<LibraryItem>

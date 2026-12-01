@@ -15,6 +15,7 @@ import com.erich.elibrary.databinding.ItemBookBinding
 class BookAdapter(
     private val onDownload: (Book) -> Unit,
     private val onSave: (Book) -> Unit,
+    private val onOpen: (Book) -> Unit = {},
 ) : ListAdapter<Book, BookAdapter.VH>(Diff) {
 
     class VH(val b: ItemBookBinding) : RecyclerView.ViewHolder(b.root)
@@ -40,6 +41,7 @@ class BookAdapter(
             placeholder(R.drawable.bg_cover)
             error(R.drawable.bg_cover) // gray tile if the cover server cannot be reached
         }
+        holder.b.root.setOnClickListener { onOpen(book) } // tap the card to read
         holder.b.download.setOnClickListener { onDownload(book) }
         holder.b.save.text = if (saved) "Saved" else "Save"
         holder.b.save.isEnabled = !saved
