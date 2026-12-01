@@ -3,8 +3,8 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
 
-    <!-- usesCleartextTraffic lets the app call http://10.0.2.2 / LAN IPs while developing.
-         Remove it once the API is deployed over https. -->
+    <!-- The release app only talks to https. Plain http (emulator / LAN IP) is allowed in debug
+         builds only, by app/src/debug/AndroidManifest.xml. -->
     <application
         android:name=".ELibraryApp"
         android:allowBackup="true"
@@ -12,8 +12,7 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:label="E-Library"
         android:supportsRtl="true"
-        android:theme="@style/Theme.ELibrary"
-        android:usesCleartextTraffic="true">
+        android:theme="@style/Theme.ELibrary">
         <activity
             android:name=".MainActivity"
             android:exported="true">

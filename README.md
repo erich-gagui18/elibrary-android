@@ -55,7 +55,7 @@ The app reads the API address from `api.base.url` in `local.properties` (this fi
 3. In `local.properties` add: `api.base.url=http://<your PC's LAN IP>:8000/api/`
 4. Check that `http://<your PC's LAN IP>:8000/api/health` opens in the phone's browser.
 
-The manifest allows plain HTTP (`usesCleartextTraffic`) for development. Remove it and switch `BASE_URL` to an `https` address once the API is deployed.
+`BASE_URL` is the hosted https API. Plain HTTP is allowed only in debug builds (`app/src/debug/AndroidManifest.xml`), so the local-laptop fallback still works when you run from Android Studio with `BASE_URL` set to the laptop's address. Release builds (the APK you submit) are https only.
 
 ## Build an APK
 

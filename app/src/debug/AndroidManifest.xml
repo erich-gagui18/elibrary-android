@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Debug builds only: lets the app reach http://10.0.2.2 or a laptop LAN IP for the offline demo fallback. -->
+    <application android:usesCleartextTraffic="true" />
+
+</manifest>
