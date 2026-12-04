@@ -55,7 +55,27 @@ object Repo {
         runCatching { loadLibrary() }
     }
 
+    // ---------- Email confirmation (Firebase sends the email; the API records the result) ----------
+
+    /** Called right after register / login. Never blocks the login if Firebase is unreachable. */
+    suspend fun startEmailConfirmation(email: String, password: String, sendNow: Boolean) {
+        if (!EmailConfirm.enabled || user.value?.needsConfirmation != true) return
+        EmailConfirm.signInOrCreate(email, password)
+        if (sendNow) EmailConfirm.sendEmail()
+    }
+
+    /** True when the email is now confirmed. */
+    suspend fun checkEmailConfirmed(): Boolean {
+        if (!EmailConfirm.enabled || user.value?.needsConfirmation != true) return false
+        val token = EmailConfirm.confirmedToken() ?: return false
+        user.value = api.verifyEmail(VerifyEmailRequest(token)).user
+        return true
+    }
+
+    suspend fun resendConfirmationEmail() = EmailConfirm.sendEmail()
+
     suspend fun logout() {
+        EmailConfirm.signOut()
         runCatching { api.logout() } // token may already be invalid: still clear it locally
         Session.token = null
         user.value = null

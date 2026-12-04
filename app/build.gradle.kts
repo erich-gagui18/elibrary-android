@@ -58,4 +58,7 @@ dependencies {
     implementation("androidx.fragment:fragment-ktx:1.8.6")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
     implementation("androidx.recyclerview:recyclerview:1.3.2")
+
+    // Email confirmation (Firebase Authentication). Initialized in code, so no Google Services plugin is needed.
+    implementation("com.google.firebase:firebase-auth:23.1.0")
 }

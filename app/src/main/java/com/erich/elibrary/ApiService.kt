@@ -14,6 +14,7 @@ interface ApiService {
     @POST("login") suspend fun login(@Body body: LoginRequest): AuthResponse
     @POST("logout") suspend fun logout(): ApiMessage
     @GET("me") suspend fun me(): MeResponse
+    @POST("auth/verify-email") suspend fun verifyEmail(@Body body: VerifyEmailRequest): VerifyEmailResponse
 
     @GET("books") suspend fun books(
         @Query("q") q: String?,

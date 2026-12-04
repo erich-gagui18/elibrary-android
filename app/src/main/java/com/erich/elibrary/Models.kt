@@ -31,7 +31,19 @@ data class LibraryItem(
 
 data class SaveRequest(@SerializedName("book_id") val bookId: Int)
 
-data class User(val id: Int, val name: String, val email: String)
+data class User(
+    val id: Int,
+    val name: String,
+    val email: String,
+    // Added with email confirmation. Missing in answers from an older API, which reads as "no confirmation needed".
+    @SerializedName("email_verified") val emailVerified: Boolean = false,
+    @SerializedName("verification_required") val verificationRequired: Boolean = false,
+) {
+    val needsConfirmation get() = verificationRequired && !emailVerified
+}
+
+data class VerifyEmailRequest(@SerializedName("id_token") val idToken: String)
+data class VerifyEmailResponse(val message: String?, val user: User)
 
 data class AuthResponse(val user: User, val token: String)
 data class MeResponse(val user: User)
