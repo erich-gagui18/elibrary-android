@@ -15,7 +15,7 @@ object ApiClient {
 
     private val client = OkHttpClient.Builder()
         // The AI assistant calls an LLM and tools, so a reply can take longer than a normal request.
-        .readTimeout(60, TimeUnit.SECONDS)
+        .readTimeout(90, TimeUnit.SECONDS)
         .addInterceptor { chain ->
             // Member token wins; otherwise send the guest token. The backend enforces the limits.
             val request = chain.request().newBuilder().header("Accept", "application/json")
