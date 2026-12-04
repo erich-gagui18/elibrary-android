@@ -17,6 +17,8 @@ import androidx.navigation.fragment.findNavController
 import com.erich.elibrary.ApiClient
 import com.erich.elibrary.BookFormat
 import com.erich.elibrary.ReadPage
+import com.erich.elibrary.hideSkeleton
+import com.erich.elibrary.showSkeleton
 import com.erich.elibrary.R
 import com.erich.elibrary.databinding.FragmentReaderBinding
 import com.erich.elibrary.errorMessage
@@ -68,7 +70,8 @@ class ReaderFragment : Fragment(R.layout.fragment_reader) {
     }
 
     private fun load(target: Int) {
-        showStatus("Loading…")
+        b.status.isVisible = false
+        b.skeleton.root.showSkeleton() // lines of placeholder text while the page loads
         b.prev.isEnabled = false
         b.next.isEnabled = false
 
@@ -84,6 +87,7 @@ class ReaderFragment : Fragment(R.layout.fragment_reader) {
                 v.body.text = render(p)
                 v.scroll.scrollTo(0, 0)
                 v.status.isVisible = false
+                v.skeleton.root.hideSkeleton()
                 v.pageLabel.text = "Page $page of $totalPages"
                 v.prev.isEnabled = page > 1
                 v.next.isEnabled = page < totalPages
@@ -91,6 +95,7 @@ class ReaderFragment : Fragment(R.layout.fragment_reader) {
                 throw e
             } catch (e: Exception) {
                 failedTarget = target
+                _b?.skeleton?.root?.hideSkeleton()
                 showStatus(errorMessage(e) + "\n\nTap Next to retry.")
                 _b?.next?.isEnabled = true
             }

@@ -9,6 +9,7 @@ import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import com.erich.elibrary.AgentAction
 import com.erich.elibrary.R
+import com.erich.elibrary.TypingDots
 import com.erich.elibrary.databinding.ItemChatBinding
 import com.google.android.material.button.MaterialButton
 
@@ -39,10 +40,20 @@ class ChatAdapter(
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
         VH(ItemChatBinding.inflate(LayoutInflater.from(parent.context), parent, false))
 
+    override fun onViewRecycled(holder: VH) {
+        TypingDots.stop(holder.b.text) // stop the dots animation on rows that scroll away
+        super.onViewRecycled(holder)
+    }
+
     override fun onBindViewHolder(h: VH, position: Int) {
         val m = items[position]
         val b = h.b
-        b.text.text = if (m.pending) "Thinking…" else m.text
+        if (m.pending) {
+            TypingDots.start(b.text) // animated "Thinking..."
+        } else {
+            TypingDots.stop(b.text)
+            b.text.text = m.text
+        }
 
         // User bubbles: black, right. Assistant bubbles: outlined, left.
         b.bubble.setBackgroundResource(if (m.fromUser) R.drawable.bg_bubble_user else R.drawable.bg_input)

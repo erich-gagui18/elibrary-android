@@ -89,6 +89,13 @@
             android:paddingHorizontal="32dp"
             android:textColor="#666666"
             android:visibility="gone" />
+
+        <include
+            android:id="@+id/skeleton"
+            layout="@layout/view_skeleton_reader"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone" />
     </FrameLayout>
 
     <View

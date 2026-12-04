@@ -13,6 +13,7 @@ class ELibraryApp : Application(), ImageLoaderFactory {
     override fun onCreate() {
         super.onCreate()
         Session.init(this)
+        Notifier.init(this)
         EmailConfirm.init(this)
     }
 

@@ -3,7 +3,6 @@ package com.erich.elibrary.ui
 import android.content.ActivityNotFoundException
 import android.os.Bundle
 import android.view.View
-import android.widget.Toast
 import androidx.core.os.bundleOf
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
@@ -19,6 +18,9 @@ import com.erich.elibrary.BookFormat
 import com.erich.elibrary.PdfExport
 import com.erich.elibrary.Book
 import com.erich.elibrary.Category
+import com.erich.elibrary.Notifier
+import com.erich.elibrary.hideSkeleton
+import com.erich.elibrary.showSkeleton
 import com.erich.elibrary.R
 import com.erich.elibrary.Repo
 import com.erich.elibrary.databinding.FragmentBooksBinding
@@ -81,6 +83,7 @@ class BooksFragment : Fragment(R.layout.fragment_books) {
 
         adapter.submitList(items.toList())
         renderChips()
+        if (items.isEmpty()) b.skeleton.root.showSkeleton() // placeholders from the first frame
 
         viewLifecycleOwner.lifecycleScope.launch {
             try {
@@ -159,7 +162,7 @@ class BooksFragment : Fragment(R.layout.fragment_books) {
 
     private fun load() {
         loading = true
-        b.progress.isVisible = true
+        if (page == 1) b.skeleton.root.showSkeleton() else b.progress.isVisible = true
         val id = requestId
         viewLifecycleOwner.lifecycleScope.launch {
             try {
@@ -182,6 +185,7 @@ class BooksFragment : Fragment(R.layout.fragment_books) {
                 if (id == requestId) {
                     loading = false
                     _b?.progress?.isVisible = false
+                    _b?.skeleton?.root?.hideSkeleton()
                 }
             }
         }
@@ -242,7 +246,7 @@ class BooksFragment : Fragment(R.layout.fragment_books) {
     }
 
     private fun toast(message: String) {
-        context?.let { Toast.makeText(it, message, Toast.LENGTH_LONG).show() }
+        Notifier.show(message)
     }
 
     override fun onDestroyView() {

@@ -2,7 +2,6 @@ package com.erich.elibrary.ui
 
 import android.os.Bundle
 import android.view.View
-import android.widget.Toast
 import androidx.core.os.bundleOf
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
@@ -10,6 +9,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.navOptions
 import com.erich.elibrary.EmailConfirm
+import com.erich.elibrary.Notifier
 import com.erich.elibrary.R
 import com.erich.elibrary.Repo
 import com.erich.elibrary.databinding.FragmentAuthBinding
@@ -70,7 +70,7 @@ class AuthFragment : Fragment(R.layout.fragment_auth) {
                     val text = result.exceptionOrNull()?.let {
                         "Logged in, but the confirmation email could not be sent. ${EmailConfirm.message(it)}"
                     } ?: if (register) "We sent a confirmation link to $email. Open it, then return to the app." else null
-                    if (text != null) Toast.makeText(appContext, text, Toast.LENGTH_LONG).show()
+                    if (text != null) Notifier.show(text)
                 }
                 findNavController().popBackStack(R.id.authFragment, true) // back to the tab the user came from
             } catch (e: CancellationException) {

@@ -2,7 +2,6 @@ package com.erich.elibrary.ui
 
 import android.os.Bundle
 import android.view.View
-import android.widget.Toast
 import androidx.core.os.bundleOf
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
@@ -11,6 +10,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import com.erich.elibrary.EmailConfirm
+import com.erich.elibrary.Notifier
 import com.erich.elibrary.R
 import com.erich.elibrary.Repo
 import com.erich.elibrary.databinding.FragmentAccountBinding
@@ -75,7 +75,7 @@ class AccountFragment : Fragment(R.layout.fragment_account) {
     }
 
     private fun toast(message: String) {
-        context?.let { Toast.makeText(it, message, Toast.LENGTH_LONG).show() }
+        Notifier.show(message)
     }
 
     private fun openAuth(mode: String) {

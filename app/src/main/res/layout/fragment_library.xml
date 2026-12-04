@@ -92,6 +92,13 @@
                 android:gravity="center"
                 android:textColor="#666666"
                 android:visibility="gone" />
+        
+            <include
+                android:id="@+id/skeleton"
+                layout="@layout/view_skeleton_library"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:visibility="gone" />
         </FrameLayout>
     </LinearLayout>
 </LinearLayout>

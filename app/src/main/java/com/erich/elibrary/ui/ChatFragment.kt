@@ -3,7 +3,7 @@ package com.erich.elibrary.ui
 import android.os.Bundle
 import android.view.View
 import android.view.inputmethod.EditorInfo
-import android.widget.Toast
+import androidx.core.view.children
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
@@ -14,10 +14,13 @@ import com.erich.elibrary.AgentAction
 import com.erich.elibrary.AgentMessage
 import com.erich.elibrary.AgentRequest
 import com.erich.elibrary.ApiClient
+import com.erich.elibrary.Notifier
 import com.erich.elibrary.R
 import com.erich.elibrary.Repo
 import com.erich.elibrary.databinding.FragmentChatBinding
 import com.erich.elibrary.errorMessage
+import com.google.android.material.chip.Chip
+import com.google.android.material.chip.ChipGroup
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -46,6 +49,16 @@ class ChatFragment : Fragment(R.layout.fragment_chat) {
     private val adapter = ChatAdapter(Memory.messages, onConfirm = { confirm(it) })
     private var waiting = false
 
+    // Ready-made questions. Each one makes the assistant use its real tools on the catalog.
+    private val suggestions = listOf(
+        "Recommend a short adventure book",
+        "Compare Dracula and Frankenstein",
+        "Find books by Jane Austen",
+        "What categories do you have?",
+        "Suggest a classic I can read in a weekend",
+        "What's in my library?",
+    )
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         _b = FragmentChatBinding.bind(view)
         b.recycler.layoutManager = LinearLayoutManager(requireContext()).apply { stackFromEnd = true }
@@ -56,7 +69,9 @@ class ChatFragment : Fragment(R.layout.fragment_chat) {
             if (id == EditorInfo.IME_ACTION_SEND) { send(); true } else false
         }
         Memory.refresh = { _b?.let { adapter.notifyDataSetChanged(); scrollToEnd() } }
-        b.hint.isVisible = adapter.itemCount == 0
+        fillSuggestions(b.suggestionsBig)
+        fillSuggestions(b.suggestions)
+        updateEmptyState()
         scrollToEnd()
 
         viewLifecycleOwner.lifecycleScope.launch {
@@ -66,15 +81,35 @@ class ChatFragment : Fragment(R.layout.fragment_chat) {
         }
     }
 
-    private fun send() {
-        val text = b.input.text.toString().trim()
+    /** One tappable chip per ready-made question; tapping sends it straight away. */
+    private fun fillSuggestions(group: ChipGroup) {
+        group.removeAllViews()
+        suggestions.forEach { question ->
+            val chip = layoutInflater.inflate(R.layout.chip_suggestion, group, false) as Chip
+            chip.text = question
+            chip.isEnabled = !waiting
+            chip.setOnClickListener { send(question) }
+            group.addView(chip)
+        }
+    }
+
+    /** Big welcome with the questions on an empty chat; a compact chip row above the input afterwards. */
+    private fun updateEmptyState() {
+        val v = _b ?: return
+        val empty = adapter.itemCount == 0
+        v.hint.isVisible = empty
+        v.suggestionScroll.isVisible = !empty
+    }
+
+    private fun send(preset: String? = null) {
+        val text = (preset ?: b.input.text.toString()).trim()
         if (text.isEmpty() || waiting) return
-        b.input.text = null
-        b.hint.isVisible = false
+        if (preset == null) b.input.text = null
 
         Memory.history.add(AgentMessage("user", text))
         adapter.add(ChatMessage(fromUser = true, text = text))
         adapter.add(ChatMessage(fromUser = false, text = "", pending = true))
+        updateEmptyState()
         scrollToEnd()
         setWaiting(true)
 
@@ -122,6 +157,10 @@ class ChatFragment : Fragment(R.layout.fragment_chat) {
     private fun setWaiting(on: Boolean) {
         waiting = on
         _b?.send?.isEnabled = !on
+        _b?.let { v ->
+            v.suggestions.children.forEach { it.isEnabled = !on }
+            v.suggestionsBig.children.forEach { it.isEnabled = !on }
+        }
     }
 
     private fun scrollToEnd() {
@@ -129,7 +168,7 @@ class ChatFragment : Fragment(R.layout.fragment_chat) {
     }
 
     private fun toast(message: String) {
-        context?.let { Toast.makeText(it, message, Toast.LENGTH_LONG).show() }
+        Notifier.show(message)
     }
 
     override fun onDestroyView() {

@@ -3,7 +3,6 @@ package com.erich.elibrary.ui
 import android.content.ActivityNotFoundException
 import android.os.Bundle
 import android.view.View
-import android.widget.Toast
 import androidx.core.os.bundleOf
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
@@ -16,6 +15,9 @@ import com.erich.elibrary.Book
 import com.erich.elibrary.BookFormat
 import com.erich.elibrary.PdfExport
 import com.erich.elibrary.LibraryItem
+import com.erich.elibrary.Notifier
+import com.erich.elibrary.hideSkeleton
+import com.erich.elibrary.showSkeleton
 import com.erich.elibrary.R
 import com.erich.elibrary.Repo
 import com.erich.elibrary.databinding.FragmentLibraryBinding
@@ -69,6 +71,8 @@ class LibraryFragment : Fragment(R.layout.fragment_library) {
     }
 
     private fun refresh() {
+        // Placeholders only when there is nothing to show yet; otherwise the list updates in place.
+        if (Repo.library.value.isEmpty()) _b?.skeleton?.root?.showSkeleton()
         viewLifecycleOwner.lifecycleScope.launch {
             try {
                 Repo.loadLibrary()
@@ -76,6 +80,8 @@ class LibraryFragment : Fragment(R.layout.fragment_library) {
                 throw e
             } catch (e: Exception) {
                 toast(errorMessage(e))
+            } finally {
+                _b?.skeleton?.root?.hideSkeleton()
             }
         }
     }
@@ -163,7 +169,7 @@ class LibraryFragment : Fragment(R.layout.fragment_library) {
     }
 
     private fun toast(message: String) {
-        context?.let { Toast.makeText(it, message, Toast.LENGTH_LONG).show() }
+        Notifier.show(message)
     }
 
     override fun onDestroyView() {
