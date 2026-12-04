@@ -1,13 +1,22 @@
 package com.erich.elibrary.ui
 
 import android.content.Context
+import android.graphics.Typeface
 import android.os.Bundle
+import android.text.Layout
+import android.text.SpannableStringBuilder
+import android.text.Spanned
+import android.text.style.AlignmentSpan
+import android.text.style.RelativeSizeSpan
+import android.text.style.StyleSpan
 import android.view.View
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import com.erich.elibrary.ApiClient
+import com.erich.elibrary.BookFormat
+import com.erich.elibrary.ReadPage
 import com.erich.elibrary.R
 import com.erich.elibrary.databinding.FragmentReaderBinding
 import com.erich.elibrary.errorMessage
@@ -35,7 +44,7 @@ class ReaderFragment : Fragment(R.layout.fragment_reader) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         _b = FragmentReaderBinding.bind(view)
 
-        b.title.text = requireArguments().getString("title").orEmpty()
+        b.title.text = BookFormat.shortTitle(requireArguments().getString("title").orEmpty())
         page = savedInstanceState?.getInt("page") ?: prefs.getInt("page_$bookId", 1)
         textSize = prefs.getFloat("size", 18f)
         b.body.textSize = textSize
@@ -72,7 +81,7 @@ class ReaderFragment : Fragment(R.layout.fragment_reader) {
                 totalPages = p.totalPages
                 prefs.edit().putInt("page_$bookId", page).apply()
 
-                v.body.text = p.text
+                v.body.text = render(p)
                 v.scroll.scrollTo(0, 0)
                 v.status.isVisible = false
                 v.pageLabel.text = "Page $page of $totalPages"
@@ -86,6 +95,32 @@ class ReaderFragment : Fragment(R.layout.fragment_reader) {
                 _b?.next?.isEnabled = true
             }
         }
+    }
+
+    /** Same copy as the PDF: a title block on page 1, centered chapter headings, then paragraphs. */
+    private fun render(p: ReadPage): CharSequence {
+        val sb = SpannableStringBuilder()
+
+        fun add(text: String, size: Float, style: Int, center: Boolean) {
+            val start = sb.length
+            sb.append(text)
+            val end = sb.length
+            sb.append("\n\n")
+            if (style != Typeface.NORMAL) sb.setSpan(StyleSpan(style), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            if (size != 1f) sb.setSpan(RelativeSizeSpan(size), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            if (center) sb.setSpan(AlignmentSpan.Standard(Layout.Alignment.ALIGN_CENTER), start, end + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+
+        if (p.page == 1) {
+            val (main, sub) = BookFormat.splitTitle(p.title)
+            add(main, 1.5f, Typeface.BOLD, true)
+            if (sub.isNotEmpty()) add(sub, 1.1f, Typeface.ITALIC, true)
+            add(p.author, 1.15f, Typeface.NORMAL, true)
+        }
+        for (block in BookFormat.blocks(p.text)) {
+            if (block.heading) add(block.text, 1.2f, Typeface.BOLD, true) else add(block.text, 1f, Typeface.NORMAL, false)
+        }
+        return sb
     }
 
     private fun showStatus(message: String) {

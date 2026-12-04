@@ -1,7 +1,6 @@
 package com.erich.elibrary.ui
 
-import android.content.Intent
-import android.net.Uri
+import android.content.ActivityNotFoundException
 import android.os.Bundle
 import android.view.View
 import android.widget.Toast
@@ -16,6 +15,8 @@ import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.erich.elibrary.ApiClient
+import com.erich.elibrary.BookFormat
+import com.erich.elibrary.PdfExport
 import com.erich.elibrary.Book
 import com.erich.elibrary.Category
 import com.erich.elibrary.R
@@ -186,16 +187,31 @@ class BooksFragment : Fragment(R.layout.fragment_books) {
         }
     }
 
+    private var exporting = false
+
     private fun download(book: Book) {
+        if (exporting) {
+            toast("Still preparing the last PDF. One moment.")
+            return
+        }
+        exporting = true
+        val appContext = requireContext().applicationContext
+        toast("Preparing “${BookFormat.shortTitle(book.title)}” as a PDF…")
         viewLifecycleOwner.lifecycleScope.launch {
             try {
-                val d = Repo.download(book)
-                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(d.downloadUrl)))
-                toast("Downloading “${book.title}”")
+                val uri = PdfExport.downloadBook(appContext, book)
+                toast("Saved to Downloads: ${BookFormat.fileName(book.title)}")
+                try {
+                    startActivity(PdfExport.viewIntent(uri))
+                } catch (e: ActivityNotFoundException) {
+                    toast("Saved. Install a PDF viewer app to open it.")
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 toast(errorMessage(e)) // e.g. "Guest download limit reached (5). Register to get more."
+            } finally {
+                exporting = false
             }
         }
     }

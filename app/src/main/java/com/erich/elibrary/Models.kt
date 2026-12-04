@@ -39,8 +39,10 @@ data class GuestResponse(val token: String)
 
 data class DownloadStatus(val limit: Int, val used: Int, val remaining: Int)
 
+// A download is now a PDF built on the phone: the API only authorizes and counts it.
 data class DownloadResponse(
-    @SerializedName("download_url") val downloadUrl: String,
+    val format: String?,
+    val title: String?,
     val limit: Int,
     val used: Int,
     val remaining: Int,
@@ -73,3 +75,6 @@ data class ReadPage(
     @SerializedName("total_pages") val totalPages: Int,
     val text: String,
 )
+
+// ---- Whole book text (GET /books/{id}/text): the PDF is built from this ----
+data class BookText(val title: String, val author: String, val text: String)

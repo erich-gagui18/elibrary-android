@@ -28,6 +28,7 @@ interface ApiService {
         @Query("page") page: Int,
         @Query("chars") chars: Int = 2500,
     ): ReadPage
+    @GET("books/{id}/text") suspend fun bookText(@Path("id") id: Int): BookText
     @GET("books/{id}/download") suspend fun download(@Path("id") id: Int): DownloadResponse
     @GET("downloads/status") suspend fun status(): DownloadStatus
 

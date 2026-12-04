@@ -106,3 +106,7 @@ Erich Gagui, BSIT 4th Year, University of Batangas, Lipa City.
 ## Reading
 
 Tap any book (catalog or My Library) to open the reader. It loads one page at a time from `GET /books/{id}/read`, remembers the last page and text size on the phone, and does not use up downloads.
+
+## PDF downloads
+
+The Download button asks the API for permission (limit check and count), then builds a PDF on the phone from `GET /books/{id}/text` using Android's own `PdfDocument` (`PdfBuilder.kt`, `PdfExport.kt`). On Android 10 and newer it is saved straight into the Downloads folder; on older phones it goes into the app's Documents folder and is opened through a `FileProvider`. The reader shows the same text (`BookFormat.kt` is shared by both), so the reader and the PDF are the same copy.
