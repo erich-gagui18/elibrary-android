@@ -1,5 +1,6 @@
 package com.erich.elibrary
 
+import android.util.Log
 import kotlinx.coroutines.flow.MutableStateFlow
 import retrofit2.HttpException
 
@@ -59,9 +60,20 @@ object Repo {
 
     /** Called right after register / login. Never blocks the login if Firebase is unreachable. */
     suspend fun startEmailConfirmation(email: String, password: String, sendNow: Boolean) {
-        if (!EmailConfirm.enabled || user.value?.needsConfirmation != true) return
+        val u = user.value
+        if (!EmailConfirm.enabled || u?.needsConfirmation != true) {
+            // Logcat filter: EmailConfirm. Tells which of the three conditions stopped it.
+            Log.i(
+                "EmailConfirm",
+                "Skipped. firebaseReady=${EmailConfirm.enabled} (configured=${FirebaseConfig.configured}), " +
+                    "server verification_required=${u?.verificationRequired}, email_verified=${u?.emailVerified}",
+            )
+            return
+        }
+        Log.i("EmailConfirm", "Starting: signing in to Firebase for $email, sendNow=$sendNow")
         EmailConfirm.signInOrCreate(email, password)
         if (sendNow) EmailConfirm.sendEmail()
+        Log.i("EmailConfirm", "Firebase accepted the request")
     }
 
     /** True when the email is now confirmed. */

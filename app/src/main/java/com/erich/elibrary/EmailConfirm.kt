@@ -1,6 +1,7 @@
 package com.erich.elibrary
 
 import android.app.Application
+import android.util.Log
 import com.google.android.gms.tasks.Task
 import com.google.firebase.FirebaseApp
 import com.google.firebase.FirebaseOptions
@@ -26,7 +27,10 @@ object EmailConfirm {
         private set
 
     fun init(app: Application) {
-        if (!FirebaseConfig.configured) return
+        if (!FirebaseConfig.configured) {
+            Log.w("EmailConfirm", "FirebaseConfig.kt is empty, email confirmation is off")
+            return
+        }
         runCatching {
             if (FirebaseApp.getApps(app).isEmpty()) {
                 FirebaseApp.initializeApp(
@@ -39,7 +43,7 @@ object EmailConfirm {
                 )
             }
             enabled = true
-        }
+        }.onFailure { Log.e("EmailConfirm", "Firebase could not start", it) }
     }
 
     private val auth get() = FirebaseAuth.getInstance()
