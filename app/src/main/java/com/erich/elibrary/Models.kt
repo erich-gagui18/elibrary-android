@@ -90,3 +90,31 @@ data class ReadPage(
 
 // ---- Whole book text (GET /books/{id}/text): the PDF is built from this ----
 data class BookText(val title: String, val author: String, val text: String)
+
+// ---- Bookmarks and the Account page ----
+data class BookRef(val id: Int, val title: String?, val author: String?)
+data class Bookmark(
+    val id: Int,
+    @SerializedName("book_id") val bookId: Int,
+    val page: Int,
+    val label: String?,
+    val book: BookRef? = null,
+)
+data class BookmarkRequest(val page: Int, val label: String?)
+data class DownloadedBook(
+    @SerializedName("book_id") val bookId: Int,
+    val title: String?,
+    val author: String?,
+    val at: String?,
+)
+data class AccountStats(val saved: Int, val favorites: Int, val bookmarks: Int, val downloads: Int)
+data class AccountSummary(
+    val name: String,
+    val email: String,
+    val role: String,
+    @SerializedName("member_since") val memberSince: String?,
+    @SerializedName("email_confirmed") val emailConfirmed: Boolean,
+    val downloads: DownloadStatus,
+    val stats: AccountStats,
+    @SerializedName("recent_downloads") val recentDownloads: List<DownloadedBook>,
+)

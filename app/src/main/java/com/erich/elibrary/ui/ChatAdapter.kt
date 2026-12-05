@@ -8,7 +8,9 @@ import android.widget.FrameLayout
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import com.erich.elibrary.AgentAction
+import com.erich.elibrary.Markdown
 import com.erich.elibrary.R
+import com.erich.elibrary.ToolLabels
 import com.erich.elibrary.TypingDots
 import com.erich.elibrary.databinding.ItemChatBinding
 import com.google.android.material.button.MaterialButton
@@ -52,7 +54,8 @@ class ChatAdapter(
             TypingDots.start(b.text) // animated "Thinking..."
         } else {
             TypingDots.stop(b.text)
-            b.text.text = m.text
+            // Assistant answers get bold text and lists; the person's own message stays plain.
+            b.text.text = if (m.fromUser) m.text else Markdown.render(m.text, b.root.resources.displayMetrics.density)
         }
 
         // User bubbles: black, right. Assistant bubbles: outlined, left.
@@ -61,8 +64,9 @@ class ChatAdapter(
         (b.bubble.layoutParams as FrameLayout.LayoutParams).gravity =
             if (m.fromUser) Gravity.END else Gravity.START
 
-        b.tools.isVisible = m.tools.isNotEmpty()
-        b.tools.text = "Used: " + m.tools.distinct().joinToString(", ")
+        val used = ToolLabels.summary(m.tools) // friendly sentence, never the internal tool names
+        b.tools.isVisible = used.isNotEmpty()
+        b.tools.text = used
 
         // The assistant only proposes a save. The user's tap here does the real save.
         b.actions.removeAllViews()

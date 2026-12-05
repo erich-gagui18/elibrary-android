@@ -27,7 +27,7 @@ interface ApiService {
     @GET("books/{id}/read") suspend fun readBook(
         @Path("id") id: Int,
         @Query("page") page: Int,
-        @Query("chars") chars: Int = 2500,
+        @Query("chars") chars: Int = 3000, // same page size as the website, so bookmarks match on both
     ): ReadPage
     @GET("books/{id}/text") suspend fun bookText(@Path("id") id: Int): BookText
     @GET("books/{id}/download") suspend fun download(@Path("id") id: Int): DownloadResponse
@@ -41,4 +41,11 @@ interface ApiService {
     @POST("library") suspend fun saveToLibrary(@Body body: SaveRequest): LibraryItem
     @PATCH("library/{bookId}/favorite") suspend fun toggleFavorite(@Path("bookId") bookId: Int): LibraryItem
     @DELETE("library/{bookId}") suspend fun removeFromLibrary(@Path("bookId") bookId: Int): ApiMessage
+
+    // Bookmarks (members only) and the Account page summary
+    @GET("bookmarks") suspend fun allBookmarks(): List<Bookmark>
+    @GET("books/{id}/bookmarks") suspend fun bookmarks(@Path("id") id: Int): List<Bookmark>
+    @POST("books/{id}/bookmarks") suspend fun addBookmark(@Path("id") id: Int, @Body body: BookmarkRequest): Bookmark
+    @DELETE("bookmarks/{id}") suspend fun deleteBookmark(@Path("id") id: Int): ApiMessage
+    @GET("account/summary") suspend fun accountSummary(): AccountSummary
 }

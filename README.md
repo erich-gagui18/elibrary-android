@@ -110,3 +110,9 @@ Tap any book (catalog or My Library) to open the reader. It loads one page at a 
 ## PDF downloads
 
 The Download button asks the API for permission (limit check and count), then builds a PDF on the phone from `GET /books/{id}/text` using Android's own `PdfDocument` (`PdfBuilder.kt`, `PdfExport.kt`). On Android 10 and newer it is saved straight into the Downloads folder; on older phones it goes into the app's Documents folder and is opened through a `FileProvider`. The reader shows the same text (`BookFormat.kt` is shared by both), so the reader and the PDF are the same copy.
+
+## Reader, bookmarks, assistant text, account
+
+- **Reader:** `Aa` opens the reading settings (theme white/sepia/dark, font, size, line spacing, margins, justified text, keep the screen on), saved on the phone. A progress bar shows how far you are, the star bookmarks the page (members, synced with the website), `Marks` lists them, and tapping "Page 3 of 40" jumps to any page. Pages are 3000 characters, the same as the website.
+- **Assistant:** answers show bold text and lists (`Markdown.kt`); the tools used appear as a sentence (`ToolLabels`).
+- **Account:** profile, stats, download allowance, bookmarks, recent downloads, shortcuts, reset reading settings, help and about.
