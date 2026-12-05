@@ -77,7 +77,17 @@ data class AgentMessage(val role: String, val content: String)
 data class AgentRequest(val messages: List<AgentMessage>)
 data class AgentAction(val type: String, @SerializedName("book_id") val bookId: Int, val title: String)
 data class AgentTool(val name: String)
-data class AgentResponse(val reply: String, val actions: List<AgentAction>?, val tools: List<AgentTool>?)
+data class AgentResponse(
+    val reply: String,
+    val actions: List<AgentAction>?,
+    val tools: List<AgentTool>?,
+    val usage: AgentUsage? = null,
+)
+
+/** Daily assistant questions (GET /agent/usage). The API enforces it; the app only shows it. limit 0 = unlimited. */
+data class AgentUsage(val tier: String?, val limit: Int, val used: Int, val remaining: Int?) {
+    val isOut: Boolean get() = limit > 0 && (remaining ?: 0) <= 0
+}
 
 // ---- Reading in the app (GET /books/{id}/read) ----
 data class ReadPage(

@@ -13,6 +13,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.erich.elibrary.AgentAction
 import com.erich.elibrary.AgentMessage
 import com.erich.elibrary.AgentRequest
+import com.erich.elibrary.AgentUsage
 import com.erich.elibrary.ApiClient
 import com.erich.elibrary.Notifier
 import com.erich.elibrary.R
@@ -26,6 +27,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import retrofit2.HttpException
 
 /**
  * The embedded AI assistant. The server runs the LLM and its tools (search, compare,
@@ -44,6 +46,8 @@ class ChatFragment : Fragment(R.layout.fragment_chat) {
         // A reply that arrives after you left the tab is still stored, so it shows when you return.
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
         var refresh: (() -> Unit)? = null
+        // Questions left today. The API counts and enforces them; this is only shown.
+        var usage: AgentUsage? = null
     }
 
     private val adapter = ChatAdapter(Memory.messages, onConfirm = { confirm(it) })
@@ -73,6 +77,8 @@ class ChatFragment : Fragment(R.layout.fragment_chat) {
         fillSuggestions(b.suggestions)
         updateEmptyState()
         scrollToEnd()
+        updateQuota()
+        loadUsage()
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -101,9 +107,49 @@ class ChatFragment : Fragment(R.layout.fragment_chat) {
         v.suggestionScroll.isVisible = !empty
     }
 
+    /** Asks the API how many questions are left today (it differs for guests, members and admins). */
+    private fun loadUsage() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                Memory.usage = ApiClient.api.agentUsage()
+                updateQuota()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // The counter is optional: the chat still works without it.
+            }
+        }
+    }
+
+    private fun updateQuota() {
+        val v = _b ?: return
+        val u = Memory.usage
+        if (u == null || u.limit <= 0) {
+            v.quota.isVisible = false
+        } else {
+            val left = u.remaining ?: 0
+            v.quota.isVisible = true
+            v.quota.text = if (u.isOut) {
+                if (u.tier == "guest") "No questions left today. Log in for more." else "No questions left today."
+            } else {
+                "$left of ${u.limit} questions left today."
+            }
+        }
+        applyEnabled()
+    }
+
+    private fun applyEnabled() {
+        val v = _b ?: return
+        val blocked = Memory.usage?.isOut == true
+        v.send.isEnabled = !waiting && !blocked
+        v.input.isEnabled = !blocked
+        v.suggestions.children.forEach { it.isEnabled = !waiting && !blocked }
+        v.suggestionsBig.children.forEach { it.isEnabled = !waiting && !blocked }
+    }
+
     private fun send(preset: String? = null) {
         val text = (preset ?: b.input.text.toString()).trim()
-        if (text.isEmpty() || waiting) return
+        if (text.isEmpty() || waiting || Memory.usage?.isOut == true) return
         if (preset == null) b.input.text = null
 
         Memory.history.add(AgentMessage("user", text))
@@ -124,13 +170,21 @@ class ChatFragment : Fragment(R.layout.fragment_chat) {
                     actions = res.actions.orEmpty(),
                     tools = res.tools.orEmpty().map { it.name },
                 )
+                res.usage?.let { Memory.usage = it }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 Memory.history.removeLastOrNull() // let the user retry the same question
+                if (e is HttpException && e.code() == 429) {
+                    // Daily limit reached (enforced by the API): show its message and block further questions.
+                    val u = Memory.usage
+                    val limit = maxOf(u?.limit ?: 0, 1)
+                    Memory.usage = AgentUsage(u?.tier, limit, limit, 0)
+                }
                 Memory.messages[Memory.messages.lastIndex] = ChatMessage(fromUser = false, text = errorMessage(e))
             } finally {
                 setWaiting(false)
+                updateQuota()
                 Memory.refresh?.invoke()
             }
         }
@@ -156,11 +210,7 @@ class ChatFragment : Fragment(R.layout.fragment_chat) {
 
     private fun setWaiting(on: Boolean) {
         waiting = on
-        _b?.send?.isEnabled = !on
-        _b?.let { v ->
-            v.suggestions.children.forEach { it.isEnabled = !on }
-            v.suggestionsBig.children.forEach { it.isEnabled = !on }
-        }
+        applyEnabled()
     }
 
     private fun scrollToEnd() {

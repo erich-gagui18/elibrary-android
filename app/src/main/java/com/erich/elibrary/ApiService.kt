@@ -35,6 +35,7 @@ interface ApiService {
 
     // AI assistant (members and guests). Tools run on the server against the real library data.
     @POST("agent/chat") suspend fun agentChat(@Body body: AgentRequest): AgentResponse
+    @GET("agent/usage") suspend fun agentUsage(): AgentUsage
 
     // My Library (members only). The favorite and delete calls take the BOOK id.
     @GET("library") suspend fun library(): List<LibraryItem>

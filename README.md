@@ -116,3 +116,8 @@ The Download button asks the API for permission (limit check and count), then bu
 - **Reader:** `Aa` opens the reading settings (theme white/sepia/dark, font, size, line spacing, margins, justified text, keep the screen on), saved on the phone. A progress bar shows how far you are, the star bookmarks the page (members, synced with the website), `Marks` lists them, and tapping "Page 3 of 40" jumps to any page. Pages are 3000 characters, the same as the website.
 - **Assistant:** answers show bold text and lists (`Markdown.kt`); the tools used appear as a sentence (`ToolLabels`).
 - **Account:** profile, stats, download allowance, bookmarks, recent downloads, shortcuts, reset reading settings, help and about.
+
+## Assistant scope and daily limit
+
+- The assistant only answers about books in the catalog (the API refuses everything else).
+- `ChatFragment` shows "X of Y questions left today" from `usage` in each answer and from `GET /agent/usage` (`AgentUsage` in `Models.kt`), and disables the input at zero or after an HTTP 429. The limit itself (guest 5, member 30, admin 100) is enforced only by the API.
